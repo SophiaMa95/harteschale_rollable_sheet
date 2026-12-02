@@ -1,111 +1,133 @@
-<div class="harteschale-addon-sheet">
-  <header class="hs-header">
-    <div class="hs-name">{{actor.name}}</div>
-    <span>DSA 4.1 · Harteschales Hausregeln · Zusatzbogen</span>
-    <button type="button" data-action="save-sheet">Speichern</button>
-  </header>
+<form class="harteschale-addon-sheet">
+  <div class="hs-body">
+    <header class="hs-header">
+      <div class="hs-name">{{actor.name}}</div>
+      <span>DSA 4.1 · Harteschales Hausregeln · Zusatzbogen</span>
+      <button type="submit">Speichern</button>
+    </header>
 
-  <section class="hs-card">
-    <h2>Eigenschaften</h2>
-    <div class="hs-attrs">
-      {{#each hs.attributes as |v k|}}
-        <label><span>{{k}}</span><input type="number" data-hs-attr="{{k}}" value="{{v}}"><button type="button" data-action="roll-attribute" data-attr="{{k}}">W20</button></label>
-      {{/each}}
-    </div>
-  </section>
+    <section class="hs-card">
+      <h2>Eigenschaften</h2>
+      <div class="hs-attrs">
+        {{#each hs.attributes as |v k|}}
+          <label><span>{{k}}</span><input type="number" name="attributes.{{k}}" value="{{v}}"><button type="button" data-action="roll-attribute" data-attr="{{k}}">W20</button></label>
+        {{/each}}
+      </div>
+    </section>
 
-  <section class="hs-card">
-    <h2>Basiswerte</h2>
-    <div class="hs-grid hs-stats">
-      {{#each hs.stats as |v k|}}
-        <label><span>{{k}}</span><input type="text" data-hs-stat="{{k}}" value="{{v}}"></label>
-      {{/each}}
-    </div>
-  </section>
+    <section class="hs-card">
+      <h2>Basiswerte</h2>
+      <div class="hs-grid hs-stats">
+        {{#each hs.stats as |v k|}}
+          <label><span>{{k}}</span><input type="text" name="stats.{{k}}" value="{{v}}"></label>
+        {{/each}}
+      </div>
+    </section>
 
-  <section class="hs-card">
-    <h2>AP</h2>
-    <div class="hs-grid hs-ap">
-      {{#each hs.ap as |v k|}}
-        <label><span>{{k}}</span><input type="text" data-hs-ap="{{k}}" value="{{v}}"></label>
-      {{/each}}
-    </div>
-  </section>
+    <section class="hs-card">
+      <h2>AP</h2>
+      <div class="hs-grid hs-ap">
+        {{#each hs.ap as |v k|}}
+          <label><span>{{k}}</span><input type="text" name="ap.{{k}}" value="{{v}}"></label>
+        {{/each}}
+      </div>
+    </section>
 
-  <section class="hs-card">
-    <div class="hs-title-row"><h2>Talente</h2><button type="button" data-action="add-row" data-type="talents">+ Talent</button></div>
-    <div class="hs-table hs-talent">
-      <div class="hs-th"><span>Talent</span><span>Probe</span><span>TaW</span><span>Mod</span><span>Wurf</span><span></span></div>
-      {{#each hs.talents as |row i|}}
-        <div class="hs-row" data-type="talents" data-index="{{i}}">
-          <input data-field="name" value="{{row.name}}"><input data-field="probe" value="{{row.probe}}"><input data-field="taw" value="{{row.taw}}"><input data-field="mod" value="{{row.mod}}"><button type="button" data-action="roll-talent">Wurf</button><button type="button" data-action="delete-row">×</button>
-        </div>
-      {{/each}}
-    </div>
-  </section>
+    <section class="hs-card">
+      <div class="hs-title-row"><h2>Talente</h2><button type="button" data-action="add-row" data-type="talents">+ Talent</button></div>
+      <div class="hs-table hs-talent">
+        <div class="hs-th"><span>Talent</span><span>Probe</span><span>TaW</span><span>Mod</span><span>Wurf</span><span></span></div>
+        {{#each hs.talents as |row i|}}
+          <div class="hs-row" data-type="talents" data-index="{{i}}">
+            <input name="talents.{{i}}.name" data-field="name" value="{{row.name}}"><input name="talents.{{i}}.probe" data-field="probe" value="{{row.probe}}"><input name="talents.{{i}}.taw" data-field="taw" value="{{row.taw}}"><input name="talents.{{i}}.mod" data-field="mod" value="{{row.mod}}"><button type="button" data-action="roll-talent">Wurf</button><button type="button" data-action="delete-row">×</button>
+          </div>
+        {{/each}}
+      </div>
+    </section>
 
-  <section class="hs-card">
-    <div class="hs-title-row"><h2>Nahkampf</h2><button type="button" data-action="add-row" data-type="weapons">+ Waffe</button></div>
-    <div class="hs-table hs-weapons">
-      <div class="hs-th"><span>Waffe</span><span>AT</span><span>PA</span><span>TP</span><span>INI</span><span>WM</span><span>DK</span><span>AT</span><span></span></div>
-      {{#each hs.weapons as |row i|}}
-        <div class="hs-row" data-type="weapons" data-index="{{i}}">
-          <input data-field="name" value="{{row.name}}"><input data-field="at" value="{{row.at}}"><input data-field="pa" value="{{row.pa}}"><input data-field="tp" value="{{row.tp}}"><input data-field="ini" value="{{row.ini}}"><input data-field="wm" value="{{row.wm}}"><input data-field="dk" value="{{row.dk}}"><button type="button" data-action="roll-weapon">AT</button><button type="button" data-action="delete-row">×</button>
-        </div>
-      {{/each}}
-    </div>
-  </section>
+    <section class="hs-card">
+      <div class="hs-title-row"><h2>Nahkampf</h2><button type="button" data-action="add-row" data-type="weapons">+ Waffe</button></div>
+      <div class="hs-table hs-weapons">
+        <div class="hs-th"><span>Waffe</span><span>TP/KK</span><span>TP/GE</span><span>INI</span><span>WM</span><span>AT</span><span>PA</span><span>Waffen-TP</span><span>Ges.-TP</span><span>DK</span><span>Q</span><span>Besonderheiten</span><span>Wurf</span><span></span></div>
+        {{#each hs.weapons as |row i|}}
+          <div class="hs-row" data-type="weapons" data-index="{{i}}">
+            <input name="weapons.{{i}}.name" data-field="name" value="{{row.name}}"><input name="weapons.{{i}}.tpkk" data-field="tpkk" value="{{row.tpkk}}"><input name="weapons.{{i}}.tpge" data-field="tpge" value="{{row.tpge}}"><input name="weapons.{{i}}.ini" data-field="ini" value="{{row.ini}}"><input name="weapons.{{i}}.wm" data-field="wm" value="{{row.wm}}"><input name="weapons.{{i}}.at" data-field="at" value="{{row.at}}"><input name="weapons.{{i}}.pa" data-field="pa" value="{{row.pa}}"><input name="weapons.{{i}}.weaponTp" data-field="weaponTp" value="{{row.weaponTp}}"><input name="weapons.{{i}}.totalTp" data-field="totalTp" value="{{row.totalTp}}"><input name="weapons.{{i}}.dk" data-field="dk" value="{{row.dk}}"><input name="weapons.{{i}}.q" data-field="q" value="{{row.q}}"><input name="weapons.{{i}}.special" data-field="special" value="{{row.special}}"><button type="button" data-action="roll-weapon">AT</button><button type="button" data-action="delete-row">×</button>
+          </div>
+        {{/each}}
+      </div>
+    </section>
 
-  <section class="hs-card">
-    <div class="hs-title-row"><h2>Fernkampf</h2><button type="button" data-action="add-row" data-type="ranged">+ Waffe</button></div>
-    <div class="hs-table hs-ranged">
-      <div class="hs-th"><span>Waffe</span><span>FK</span><span>LZ</span><span>TP</span><span>Entf.</span><span>Anz.</span><span></span></div>
-      {{#each hs.ranged as |row i|}}
-        <div class="hs-row" data-type="ranged" data-index="{{i}}">
-          <input data-field="name" value="{{row.name}}"><input data-field="fk" value="{{row.fk}}"><input data-field="lz" value="{{row.lz}}"><input data-field="tp" value="{{row.tp}}"><input data-field="range" value="{{row.range}}"><input data-field="count" value="{{row.count}}"><button type="button" data-action="delete-row">×</button>
-        </div>
-      {{/each}}
-    </div>
-  </section>
+    <section class="hs-card">
+      <div class="hs-title-row"><h2>Fernkampf</h2><button type="button" data-action="add-row" data-type="ranged">+ Waffe</button></div>
+      <div class="hs-table hs-ranged">
+        <div class="hs-th"><span>Waffe</span><span>TP/KK</span><span>TP/GE</span><span>LZ</span><span>FK</span><span>TP</span><span>Entfernung</span><span>TP/Entf.</span><span>Q</span><span>Besonderheiten</span><span>Anz.</span><span></span></div>
+        {{#each hs.ranged as |row i|}}
+          <div class="hs-row" data-type="ranged" data-index="{{i}}">
+            <input name="ranged.{{i}}.name" data-field="name" value="{{row.name}}"><input name="ranged.{{i}}.tpkk" data-field="tpkk" value="{{row.tpkk}}"><input name="ranged.{{i}}.tpge" data-field="tpge" value="{{row.tpge}}"><input name="ranged.{{i}}.lz" data-field="lz" value="{{row.lz}}"><input name="ranged.{{i}}.fk" data-field="fk" value="{{row.fk}}"><input name="ranged.{{i}}.tp" data-field="tp" value="{{row.tp}}"><input name="ranged.{{i}}.range" data-field="range" value="{{row.range}}"><input name="ranged.{{i}}.tprange" data-field="tprange" value="{{row.tprange}}"><input name="ranged.{{i}}.q" data-field="q" value="{{row.q}}"><input name="ranged.{{i}}.special" data-field="special" value="{{row.special}}"><input name="ranged.{{i}}.count" data-field="count" value="{{row.count}}"><button type="button" data-action="delete-row">×</button>
+          </div>
+        {{/each}}
+      </div>
+    </section>
 
-  <section class="hs-card">
-    <div class="hs-title-row"><h2>Zauber</h2><button type="button" data-action="add-row" data-type="spells">+ Zauber</button></div>
-    <div class="hs-table hs-spells">
-      <div class="hs-th"><span>Zauber</span><span>Stg.</span><span>Probe</span><span>ZfW</span><span>Spez.</span><span>ZD</span><span>Kosten</span><span>RW</span><span>WD</span><span>Merkmale</span><span>LCD</span><span>Wurf</span><span></span></div>
-      {{#each hs.spells as |row i|}}
-        <div class="hs-row" data-type="spells" data-index="{{i}}">
-          <input data-field="name" value="{{row.name}}"><input data-field="stg" value="{{row.stg}}"><input data-field="probe" value="{{row.probe}}"><input data-field="zfw" value="{{row.zfw}}"><input data-field="spez" value="{{row.spez}}"><input data-field="zd" value="{{row.zd}}"><input data-field="cost" value="{{row.cost}}"><input data-field="range" value="{{row.range}}"><input data-field="duration" value="{{row.duration}}"><input data-field="merkmale" value="{{row.merkmale}}"><input data-field="lcd" value="{{row.lcd}}"><button type="button" data-action="roll-spell">Wurf</button><button type="button" data-action="delete-row">×</button>
-        </div>
-      {{/each}}
-    </div>
-  </section>
+    <section class="hs-card">
+      <div class="hs-title-row"><h2>Zauber</h2><button type="button" data-action="add-row" data-type="spells">+ Zauber</button></div>
+      <div class="hs-table hs-spells">
+        <div class="hs-th hs-primary"><span>Zauber</span><span>Probe</span><span>ZfW</span><span>Mod</span><span>Wurf</span><span></span></div>
+        {{#each hs.spells as |row i|}}
+          <div class="hs-row hs-primary" data-type="spells" data-index="{{i}}">
+            <input name="spells.{{i}}.name" data-field="name" value="{{row.name}}"><input name="spells.{{i}}.probe" data-field="probe" value="{{row.probe}}"><input name="spells.{{i}}.zfw" data-field="zfw" value="{{row.zfw}}"><input name="spells.{{i}}.mod" data-field="mod" value="{{row.mod}}"><button type="button" data-action="roll-spell">Wurf</button><button type="button" data-action="delete-row">×</button>
+          </div>
+          <div class="hs-detail-grid">
+            <label>Stg.<input name="spells.{{i}}.stg" data-field="stg" value="{{row.stg}}"></label>
+            <label>Spez.<input name="spells.{{i}}.spez" data-field="spez" value="{{row.spez}}"></label>
+            <label>ZD<input name="spells.{{i}}.zd" data-field="zd" value="{{row.zd}}"></label>
+            <label>Kosten<input name="spells.{{i}}.cost" data-field="cost" value="{{row.cost}}"></label>
+            <label>RW<input name="spells.{{i}}.range" data-field="range" value="{{row.range}}"></label>
+            <label>WD<input name="spells.{{i}}.duration" data-field="duration" value="{{row.duration}}"></label>
+            <label>Merkmale<input name="spells.{{i}}.merkmale" data-field="merkmale" value="{{row.merkmale}}"></label>
+            <label>LCD<input name="spells.{{i}}.lcd" data-field="lcd" value="{{row.lcd}}"></label>
+          </div>
+        {{/each}}
+      </div>
+    </section>
 
-  <section class="hs-card">
-    <div class="hs-title-row"><h2>Liturgien</h2><button type="button" data-action="add-row" data-type="liturgies">+ Liturgie</button></div>
-    <div class="hs-table hs-liturgies">
-      <div class="hs-th"><span>Liturgie</span><span>Grad</span><span>Probe</span><span>Wert</span><span>Mod</span><span>RW</span><span>LD</span><span>WD</span><span>Kosten</span><span>Auswirkung / Wirkungsstärke</span><span>Gottheit</span><span>Quelle</span><span>Wurf</span><span></span></div>
-      {{#each hs.liturgies as |row i|}}
-        <div class="hs-row" data-type="liturgies" data-index="{{i}}">
-          <input data-field="name" value="{{row.name}}"><input data-field="grad" value="{{row.grad}}"><input data-field="probe" value="{{row.probe}}"><input data-field="wert" value="{{row.wert}}"><input data-field="mod" value="{{row.mod}}"><input data-field="range" value="{{row.range}}"><input data-field="ld" value="{{row.ld}}"><input data-field="duration" value="{{row.duration}}"><input data-field="cost" value="{{row.cost}}"><input data-field="effect" value="{{row.effect}}"><input data-field="deity" value="{{row.deity}}"><input data-field="source" value="{{row.source}}"><button type="button" data-action="roll-liturgie">Wurf</button><button type="button" data-action="delete-row">×</button>
-        </div>
-      {{/each}}
-    </div>
-  </section>
+    <section class="hs-card">
+      <div class="hs-title-row"><h2>Liturgien</h2><button type="button" data-action="add-row" data-type="liturgies">+ Liturgie</button></div>
+      <div class="hs-table hs-liturgies">
+        <div class="hs-th hs-primary"><span>Liturgie</span><span>Probe</span><span>Wert</span><span>Mod</span><span>Wurf</span><span></span></div>
+        {{#each hs.liturgies as |row i|}}
+          <div class="hs-row hs-primary" data-type="liturgies" data-index="{{i}}">
+            <input name="liturgies.{{i}}.name" data-field="name" value="{{row.name}}"><input name="liturgies.{{i}}.probe" data-field="probe" value="{{row.probe}}"><input name="liturgies.{{i}}.wert" data-field="wert" value="{{row.wert}}"><input name="liturgies.{{i}}.mod" data-field="mod" value="{{row.mod}}"><button type="button" data-action="roll-liturgie">Wurf</button><button type="button" data-action="delete-row">×</button>
+          </div>
+          <div class="hs-detail-grid">
+            <label>Grad<input name="liturgies.{{i}}.grad" data-field="grad" value="{{row.grad}}"></label>
+            <label>RW<input name="liturgies.{{i}}.range" data-field="range" value="{{row.range}}"></label>
+            <label>LD<input name="liturgies.{{i}}.ld" data-field="ld" value="{{row.ld}}"></label>
+            <label>WD<input name="liturgies.{{i}}.duration" data-field="duration" value="{{row.duration}}"></label>
+            <label>Kosten<input name="liturgies.{{i}}.cost" data-field="cost" value="{{row.cost}}"></label>
+            <label>Auswirkung / Wirkungsstärke<input name="liturgies.{{i}}.effect" data-field="effect" value="{{row.effect}}"></label>
+            <label>Gottheit<input name="liturgies.{{i}}.deity" data-field="deity" value="{{row.deity}}"></label>
+            <label>Quelle<input name="liturgies.{{i}}.source" data-field="source" value="{{row.source}}"></label>
+          </div>
+        {{/each}}
+      </div>
+    </section>
 
-  <section class="hs-card">
-    <div class="hs-title-row"><h2>Gaben / LkW / RkW</h2><button type="button" data-action="add-row" data-type="gifts">+ Eintrag</button></div>
-    <div class="hs-table hs-gifts">
-      <div class="hs-th"><span>Gabe / Bereich</span><span>Wert</span><span>Probe</span><span>Mod</span><span>Notiz</span><span></span></div>
-      {{#each hs.gifts as |row i|}}
-        <div class="hs-row" data-type="gifts" data-index="{{i}}">
-          <input data-field="name" value="{{row.name}}"><input data-field="wert" value="{{row.wert}}"><input data-field="probe" value="{{row.probe}}"><input data-field="mod" value="{{row.mod}}"><input data-field="note" value="{{row.note}}"><button type="button" data-action="delete-row">×</button>
-        </div>
-      {{/each}}
-    </div>
-  </section>
+    <section class="hs-card">
+      <div class="hs-title-row"><h2>Gaben / LkW / RkW</h2><button type="button" data-action="add-row" data-type="gifts">+ Eintrag</button></div>
+      <div class="hs-table hs-gifts">
+        <div class="hs-th"><span>Gabe / Bereich</span><span>Wert</span><span>Probe</span><span>Mod</span><span>Notiz</span><span></span></div>
+        {{#each hs.gifts as |row i|}}
+          <div class="hs-row" data-type="gifts" data-index="{{i}}">
+            <input name="gifts.{{i}}.name" data-field="name" value="{{row.name}}"><input name="gifts.{{i}}.wert" data-field="wert" value="{{row.wert}}"><input name="gifts.{{i}}.probe" data-field="probe" value="{{row.probe}}"><input name="gifts.{{i}}.mod" data-field="mod" value="{{row.mod}}"><input name="gifts.{{i}}.note" data-field="note" value="{{row.note}}"><button type="button" data-action="delete-row">×</button>
+          </div>
+        {{/each}}
+      </div>
+    </section>
 
-  <section class="hs-card">
-    <h2>Notizen</h2>
-    <textarea data-hs-notes>{{hs.notes}}</textarea>
-  </section>
-</div>
+    <section class="hs-card">
+      <h2>Notizen</h2>
+      <textarea name="notes" data-hs-notes>{{hs.notes}}</textarea>
+    </section>
+  </div>
+</form>
