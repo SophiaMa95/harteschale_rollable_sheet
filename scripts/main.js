@@ -54,7 +54,7 @@ function probeParts(probe){ return String(probe??"").split(/[|,;/]+/).map(x=>x.t
 Hooks.once("init",()=>{
   const {api,sheets}=foundry.applications; const {HandlebarsApplicationMixin}=api; const {ActorSheetV2}=sheets; const {DocumentSheetConfig}=foundry.applications.apps;
   class HarteschaleAddonSheet extends HandlebarsApplicationMixin(ActorSheetV2){
-    static DEFAULT_OPTIONS=foundry.utils.mergeObject(super.DEFAULT_OPTIONS,{id:"harteschale-addon-sheet",classes:["sheet","actor","harteschale-addon-sheet"],position:{width:1180,height:900},window:{resizable:true},form:{closeOnSubmit:false,handler:async function(event,form){await this._saveForm(form);}}});
+    static DEFAULT_OPTIONS=foundry.utils.mergeObject(super.DEFAULT_OPTIONS,{id:"harteschale-addon-sheet",classes:["sheet","actor","harteschale-addon-sheet"],position:{width:1180,height:900},window:{resizable:true,contentClasses:["harteschale-scroll-window"]},form:{closeOnSubmit:false,handler:async function(event,form){await this._saveForm(form);}}});
     static PARTS={form:{template:"modules/harteschale-rollable/templates/character-sheet.hbs",scrollable:[".hs-body"]}};
     get actor(){return this.document;}
     async _prepareContext(options){const c=await super._prepareContext(options);c.actor=this.actor;c.hs=mergeSheetData(this.actor.getFlag(MODULE_ID,FLAG_KEY));return c;}
@@ -67,5 +67,5 @@ Hooks.once("init",()=>{
     async _rollWeapon(button){const row=button.closest(".hs-row"),at=n(row?.querySelector('[data-field="at"]')?.value,0),name=row?.querySelector('[data-field="name"]')?.value||"Nahkampfangriff",r=await new Roll("1d20").evaluate(),ok=r.total<=at;await r.toMessage({speaker:ChatMessage.getSpeaker({actor:this.actor}),flavor:`${name} – AT ${at}`});ui.notifications[ok?"info":"warn"](`${name}: ${ok?"AT gelungen":"AT misslungen"}`);}
   }
   DocumentSheetConfig.registerSheet(foundry.documents.Actor,MODULE_ID,HarteschaleAddonSheet,{types:["character"],makeDefault:false,label:"Harteschale Zusatzbogen"});
-  console.log(`${MODULE_ID} | 0.9.0 geladen`);
+  console.log(`${MODULE_ID} | 0.9.1 geladen`);
 });
