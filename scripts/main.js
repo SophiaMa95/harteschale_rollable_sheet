@@ -60,15 +60,25 @@ Hooks.once("init",()=>{
     async _prepareContext(options){const c=await super._prepareContext(options);c.actor=this.actor;c.hs=mergeSheetData(this.actor.getFlag(MODULE_ID,FLAG_KEY));return c;}
     async _onRender(context,options){await super._onRender(context,options);
       // Foundry V14: force the actual application content to be the scroll container.
+      // 0.9.5: make the Foundry window content a non-scrolling viewport and
+      // make the sheet root itself the single, reliable scroll container.
       const app=this.element?.closest?.(".window-app") ?? this.element;
       const content=app?.querySelector?.(".window-content") ?? this.window?.content;
-      if(content){ content.style.overflowY="auto"; content.style.overflowX="hidden"; content.style.minHeight="0"; content.style.height="100%"; content.style.maxHeight="100%"; content.style.display="block"; }
-      const form=this.form ?? this.element?.querySelector("form");
-      if(form){ form.style.minHeight="max-content"; form.style.height="auto"; form.style.overflow="visible"; }
-      const root=this.element?.querySelector(".harteschale-addon-sheet");
-      if(root){ root.style.display="block"; root.style.minHeight="max-content"; root.style.height="auto"; root.style.overflow="visible"; }
-      const body=this.element?.querySelector(".hs-body");
-      if(body){ body.style.minHeight="max-content"; body.style.height="auto"; body.style.overflow="visible"; }
+      const form=this.element?.closest?.("form") ?? this.form ?? this.element?.querySelector?.("form");
+      const root=this.element?.matches?.(".harteschale-addon-sheet") ? this.element : this.element?.querySelector?.(".harteschale-addon-sheet");
+      const body=root?.querySelector?.(".hs-body");
+      if(content){
+        Object.assign(content.style,{display:"flex",flexDirection:"column",overflow:"hidden",minHeight:"0",height:"100%",maxHeight:"100%",padding:"0"});
+      }
+      if(form){
+        Object.assign(form.style,{display:"flex",flexDirection:"column",flex:"1 1 auto",minHeight:"0",height:"100%",maxHeight:"100%",overflow:"hidden"});
+      }
+      if(root){
+        Object.assign(root.style,{display:"block",flex:"1 1 auto",minHeight:"0",height:"100%",maxHeight:"100%",overflowY:"auto",overflowX:"hidden",overscrollBehavior:"contain",scrollbarGutter:"stable"});
+      }
+      if(body){
+        Object.assign(body.style,{display:"block",minHeight:"max-content",height:"auto",overflow:"visible"});
+      }
       if(this._hsListenersBound)return;this._hsListenersBound=true;this.element.addEventListener("click",async e=>{const b=e.target.closest("button[data-action]");if(!b)return;e.preventDefault();try{switch(b.dataset.action){case"save-sheet":return this._saveForm(this.element.querySelector("form"));case"roll-attribute":return this._rollAttribute(b.dataset.attr);case"roll-talent":return this._rollRow(b,"talents","taw","TaP");case"roll-spell":return this._rollRow(b,"spells","zfw","ZfP");case"roll-liturgie":return this._rollRow(b,"liturgies","wert","LkP");case"roll-weapon":return this._rollWeapon(b);case"add-row":return this._addRow(b.dataset.type);case"delete-row":return this._deleteRow(b);}}catch(err){console.error(`${MODULE_ID} | Aktion fehlgeschlagen`,err);ui.notifications.error("Harteschale-Zusatzbogen: Aktion fehlgeschlagen. Siehe Konsole.");}});}
     async _saveForm(form){if(!form)return;const cur=mergeSheetData(this.actor.getFlag(MODULE_ID,FLAG_KEY));const fd=new FormData(form);for(const a of ATTRIBUTES)cur.attributes[a]=n(fd.get(`attributes.${a}`),0);for(const k of Object.keys(cur.stats))cur.stats[k]=String(fd.get(`stats.${k}`)??"");for(const k of Object.keys(cur.ap))cur.ap[k]=String(fd.get(`ap.${k}`)??"");cur.notes=String(fd.get("notes")??"");for(const type of ["languages","specialAbilities","talents","weapons","ranged","spells","liturgies","gifts"]){const src=Array.isArray(cur[type])?cur[type]:[];cur[type]=src.map((row,i)=>{const out={...row};for(const f of Object.keys(row))out[f]=String(fd.get(`${type}.${i}.${f}`)??"");return out;});}await this.actor.setFlag(MODULE_ID,FLAG_KEY,cur);ui.notifications.info("Harteschale-Zusatzbogen gespeichert.");await this.render({force:true});}
     async _addRow(type){const cur=mergeSheetData(this.actor.getFlag(MODULE_ID,FLAG_KEY));const defs={languages:{name:"Neue Sprache",value:"",writing:""},specialAbilities:{name:"Neue Sonderfertigkeit",note:""},talents:{name:"Neues Talent",probe:"KL|IN|CH",taw:"0",mod:"0"},weapons:{name:"Neue Waffe",tpkk:"",tpge:"",ini:"0",wm:"",at:"0",pa:"0",weaponTp:"",totalTp:"",dk:"",q:"",special:""},ranged:{name:"Neue Fernkampfwaffe",tpkk:"",tpge:"",lz:"",fk:"0",tp:"",range:"",tprange:"",q:"",special:"",count:""},spells:{name:"Neuer Zauber",stg:"",probe:"KL|IN|CH",zfw:"0",mod:"0",spez:"",zd:"",cost:"",range:"",duration:"",merkmale:"",lcd:""},liturgies:{name:"Neue Liturgie",grad:"",probe:"",wert:"0",mod:"0",range:"",ld:"",duration:"",cost:"",effect:"",deity:"",source:""},gifts:{name:"Neuer Eintrag",wert:"0",probe:"",mod:"0",note:""}};if(!defs[type])return;cur[type].push(foundry.utils.deepClone(defs[type]));await this.actor.setFlag(MODULE_ID,FLAG_KEY,cur);await this.render({force:true});}
@@ -78,5 +88,5 @@ Hooks.once("init",()=>{
     async _rollWeapon(button){const row=button.closest(".hs-row"),at=n(row?.querySelector('[data-field="at"]')?.value,0),name=row?.querySelector('[data-field="name"]')?.value||"Nahkampfangriff",r=await new Roll("1d20").evaluate(),ok=r.total<=at;await r.toMessage({speaker:ChatMessage.getSpeaker({actor:this.actor}),flavor:`${name} – AT ${at}`});ui.notifications[ok?"info":"warn"](`${name}: ${ok?"AT gelungen":"AT misslungen"}`);}
   }
   DocumentSheetConfig.registerSheet(foundry.documents.Actor,MODULE_ID,HarteschaleAddonSheet,{types:["character"],makeDefault:false,label:"Harteschale Zusatzbogen"});
-  console.log(`${MODULE_ID} | 0.9.4 geladen`);
+  console.log(`${MODULE_ID} | 0.9.5 geladen`);
 });
