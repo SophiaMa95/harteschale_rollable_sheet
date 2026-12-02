@@ -79,12 +79,41 @@ Hooks.once("init",()=>{
       if(body){
         Object.assign(body.style,{display:"block",minHeight:"max-content",height:"auto",overflow:"visible"});
       }
-      if(this._hsListenersBound)return;this._hsListenersBound=true;this.element.addEventListener("click",async e=>{const b=e.target.closest("button[data-action]");if(!b)return;e.preventDefault();try{switch(b.dataset.action){case"save-sheet":return this._saveForm(this.element.querySelector("form"));case"roll-attribute":return this._rollAttribute(b.dataset.attr);case"roll-talent":return this._rollRow(b,"talents","taw","TaP");case"roll-spell":return this._rollRow(b,"spells","zfw","ZfP");case"roll-liturgie":return this._rollRow(b,"liturgies","wert","LkP");case"roll-weapon":return this._rollWeapon(b);case"add-row":return this._addRow(b.dataset.type);case"delete-row":return this._deleteRow(b);}}catch(err){console.error(`${MODULE_ID} | Aktion fehlgeschlagen`,err);ui.notifications.error("Harteschale-Zusatzbogen: Aktion fehlgeschlagen. Siehe Konsole.");}});}
+      if(this._hsListenersBound)return;this._hsListenersBound=true;this.element.addEventListener("click",async e=>{const b=e.target.closest("button[data-action]");if(!b)return;e.preventDefault();try{switch(b.dataset.action){case"save-sheet":return this._saveForm(this.element.querySelector("form"));case"roll-attribute":return this._rollAttribute(b.dataset.attr);case"roll-talent":return this._rollRow(b,"talents","taw","TaP");case"roll-spell":return this._rollRow(b,"spells","zfw","ZfP");case"roll-liturgie":return this._rollRow(b,"liturgies","wert","LkP");case"roll-weapon":return this._rollWeapon(b);case"roll-ranged":return this._rollRanged(b);case"add-row":return this._addRow(b.dataset.type);case"delete-row":return this._deleteRow(b);}}catch(err){console.error(`${MODULE_ID} | Aktion fehlgeschlagen`,err);ui.notifications.error("Harteschale-Zusatzbogen: Aktion fehlgeschlagen. Siehe Konsole.");}});}
     async _saveForm(form){if(!form)return;const cur=mergeSheetData(this.actor.getFlag(MODULE_ID,FLAG_KEY));const fd=new FormData(form);for(const a of ATTRIBUTES)cur.attributes[a]=n(fd.get(`attributes.${a}`),0);for(const k of Object.keys(cur.stats))cur.stats[k]=String(fd.get(`stats.${k}`)??"");for(const k of Object.keys(cur.ap))cur.ap[k]=String(fd.get(`ap.${k}`)??"");cur.notes=String(fd.get("notes")??"");for(const type of ["languages","specialAbilities","talents","weapons","ranged","spells","liturgies","gifts"]){const src=Array.isArray(cur[type])?cur[type]:[];cur[type]=src.map((row,i)=>{const out={...row};for(const f of Object.keys(row))out[f]=String(fd.get(`${type}.${i}.${f}`)??"");return out;});}await this.actor.setFlag(MODULE_ID,FLAG_KEY,cur);ui.notifications.info("Harteschale-Zusatzbogen gespeichert.");await this.render({force:true});}
     async _addRow(type){const cur=mergeSheetData(this.actor.getFlag(MODULE_ID,FLAG_KEY));const defs={languages:{name:"Neue Sprache",value:"",writing:""},specialAbilities:{name:"Neue Sonderfertigkeit",note:""},talents:{name:"Neues Talent",probe:"KL|IN|CH",taw:"0",mod:"0"},weapons:{name:"Neue Waffe",tpkk:"",tpge:"",ini:"0",wm:"",at:"0",pa:"0",weaponTp:"",totalTp:"",dk:"",q:"",special:""},ranged:{name:"Neue Fernkampfwaffe",tpkk:"",tpge:"",lz:"",fk:"0",tp:"",range:"",tprange:"",q:"",special:"",count:""},spells:{name:"Neuer Zauber",stg:"",probe:"KL|IN|CH",zfw:"0",mod:"0",spez:"",zd:"",cost:"",range:"",duration:"",merkmale:"",lcd:""},liturgies:{name:"Neue Liturgie",grad:"",probe:"",wert:"0",mod:"0",range:"",ld:"",duration:"",cost:"",effect:"",deity:"",source:""},gifts:{name:"Neuer Eintrag",wert:"0",probe:"",mod:"0",note:""}};if(!defs[type])return;cur[type].push(foundry.utils.deepClone(defs[type]));await this.actor.setFlag(MODULE_ID,FLAG_KEY,cur);await this.render({force:true});}
     async _deleteRow(button){const row=button.closest(".hs-row");if(!row)return;const type=row.dataset.type,index=Number(row.dataset.index),cur=mergeSheetData(this.actor.getFlag(MODULE_ID,FLAG_KEY));if(!cur[type]?.[index])return;cur[type].splice(index,1);await this.actor.setFlag(MODULE_ID,FLAG_KEY,cur);await this.render({force:true});}
     async _rollAttribute(attr){const target=n(this.actor.getFlag(MODULE_ID,`${FLAG_KEY}.attributes.${attr}`),0),r=await new Roll("1d20").evaluate();await r.toMessage({speaker:ChatMessage.getSpeaker({actor:this.actor}),flavor:`${attr}-Probe`});ui.notifications[target&&r.total<=target?"info":"warn"](`${attr}: ${r.total} ${r.total<=target?"≤":">"} ${target}`);}
     async _rollRow(button,type,valueField,label){const row=button.closest(".hs-row"),probe=row?.querySelector('[data-field="probe"]')?.value??"",target=n(row?.querySelector(`[data-field="${valueField}"]`)?.value,0),mod=n(row?.querySelector('[data-field="mod"]')?.value,0),attrs=probeParts(probe);while(attrs.length<3)attrs.push("");let remaining=target+mod;const parts=[];for(const attr of attrs){const av=n(this.actor.getFlag(MODULE_ID,`${FLAG_KEY}.attributes.${attr}`),0),r=await new Roll("1d20").evaluate(),cost=Math.max(0,r.total-av);remaining-=cost;parts.push(`${attr||"?"}: ${r.total}/${av}${cost?` (-${cost})`:" ✓"}`);}const name=row.querySelector('[data-field="name"]')?.value||label;const success=remaining>=0;const flavor=`<strong>${name}</strong><br>Probe: ${attrs.join(" / ")}<br>${parts.join(" · ")}<br>${label}: ${target} · Mod: ${mod}<br><strong>${success?"Probe gelungen":"Probe misslungen"}</strong> · ${label}*: ${remaining}`;await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:this.actor}),content:`<div class="hs-roll-result">${flavor}</div>`});ui.notifications[success?"info":"warn"](`${name}: ${success?"gelungen":"misslungen"} · ${label}* ${remaining}`);}
+    async _rollRanged(button){
+      const row=button?.closest?.(".hs-row");
+      if(!row){ui.notifications.warn("Keine Fernkampfzeile gefunden.");return;}
+      const name=(row.querySelector('[data-field="name"]')?.value||"Fernkampfangriff").trim();
+      const fkField=row.querySelector('[data-field="fk"]');
+      const fk=n(fkField?.value, n(this.actor.getFlag(MODULE_ID,`${FLAG_KEY}.stats.FK`),0));
+      const r=await new Roll("1d20").evaluate({async:true});
+      const ok=fk>0 && r.total<=fk;
+      const rawDamage=(row.querySelector('[data-field="tp"]')?.value || "").trim();
+      let damageHtml="";
+      if(ok){
+        if(rawDamage){
+          const formula=rawDamage.replace(/(\d*)W(\d+)/gi,(m,d,sides)=>`${d||1}d${sides}`);
+          try{
+            const dr=await new Roll(formula).evaluate({async:true});
+            damageHtml=`<br>TP: <strong>${dr.total}</strong> <span class="hs-muted">(${formula})</span>`;
+          }catch(err){
+            console.warn(`${MODULE_ID} | Fernkampf-Schadensformel ungültig`,rawDamage,err);
+            damageHtml=`<br>TP: <strong>nicht würfelbar</strong> <span class="hs-muted">(${rawDamage})</span>`;
+          }
+        }else{
+          damageHtml=`<br>TP: <strong>keine TP eingetragen</strong>`;
+        }
+      }
+      const range=row.querySelector('[data-field="range"]')?.value||"";
+      const flavor=`<strong>${name}</strong><br>FK: ${fk}${range?` · Entfernung: ${range}`:""}<br>W20: <strong>${r.total}</strong><br><strong>${ok?"FK gelungen":"FK misslungen"}</strong>${damageHtml}`;
+      await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:this.actor}),content:`<div class="hs-roll-result">${flavor}</div>`});
+      ui.notifications[ok?"info":"warn"](`${name}: ${ok?"FK gelungen":"FK misslungen"}${ok&&rawDamage?" – TP gewürfelt":""}`);
+    }
     async _rollWeapon(button){
       const row=button?.closest?.(".hs-row");
       if(!row){ui.notifications.warn("Keine Waffenzeile gefunden.");return;}
@@ -93,11 +122,27 @@ Hooks.once("init",()=>{
       const at=n(atField?.value, n(this.actor.getFlag(MODULE_ID,`${FLAG_KEY}.stats.AT`),0));
       const r=await new Roll("1d20").evaluate({async:true});
       const ok=at>0 && r.total<=at;
-      const flavor=`<strong>${name}</strong><br>AT: ${at}<br>W20: <strong>${r.total}</strong><br><strong>${ok?"AT gelungen":"AT misslungen"}</strong>`;
+      const rawDamage=(row.querySelector('[data-field="totalTp"]')?.value || row.querySelector('[data-field="weaponTp"]')?.value || "").trim();
+      let damageHtml="";
+      if(ok){
+        if(rawDamage){
+          const formula=rawDamage.replace(/(\d*)W(\d+)/gi,(m,d,sides)=>`${d||1}d${sides}`);
+          try{
+            const dr=await new Roll(formula).evaluate({async:true});
+            damageHtml=`<br>TP: <strong>${dr.total}</strong> <span class="hs-muted">(${formula})</span>`;
+          }catch(err){
+            console.warn(`${MODULE_ID} | Schadensformel ungültig`,rawDamage,err);
+            damageHtml=`<br>TP: <strong>nicht würfelbar</strong> <span class="hs-muted">(${rawDamage})</span>`;
+          }
+        }else{
+          damageHtml=`<br>TP: <strong>keine TP eingetragen</strong>`;
+        }
+      }
+      const flavor=`<strong>${name}</strong><br>AT: ${at}<br>W20: <strong>${r.total}</strong><br><strong>${ok?"AT gelungen":"AT misslungen"}</strong>${damageHtml}`;
       await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:this.actor}),content:`<div class="hs-roll-result">${flavor}</div>`});
-      ui.notifications[ok?"info":"warn"](`${name}: ${ok?"AT gelungen":"AT misslungen"} (${r.total}/${at})`);
+      ui.notifications[ok?"info":"warn"](`${name}: ${ok?"AT gelungen":"AT misslungen"}${ok&&rawDamage?" – TP gewürfelt":""}`);
     }
   }
   DocumentSheetConfig.registerSheet(foundry.documents.Actor,MODULE_ID,HarteschaleAddonSheet,{types:["character"],makeDefault:false,label:"Harteschale Zusatzbogen"});
-  console.log(`${MODULE_ID} | 0.9.6 geladen`);
+  console.log(`${MODULE_ID} | 0.9.8 geladen`);
 });
