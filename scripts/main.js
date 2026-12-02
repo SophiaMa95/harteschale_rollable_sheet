@@ -85,8 +85,19 @@ Hooks.once("init",()=>{
     async _deleteRow(button){const row=button.closest(".hs-row");if(!row)return;const type=row.dataset.type,index=Number(row.dataset.index),cur=mergeSheetData(this.actor.getFlag(MODULE_ID,FLAG_KEY));if(!cur[type]?.[index])return;cur[type].splice(index,1);await this.actor.setFlag(MODULE_ID,FLAG_KEY,cur);await this.render({force:true});}
     async _rollAttribute(attr){const target=n(this.actor.getFlag(MODULE_ID,`${FLAG_KEY}.attributes.${attr}`),0),r=await new Roll("1d20").evaluate();await r.toMessage({speaker:ChatMessage.getSpeaker({actor:this.actor}),flavor:`${attr}-Probe`});ui.notifications[target&&r.total<=target?"info":"warn"](`${attr}: ${r.total} ${r.total<=target?"≤":">"} ${target}`);}
     async _rollRow(button,type,valueField,label){const row=button.closest(".hs-row"),probe=row?.querySelector('[data-field="probe"]')?.value??"",target=n(row?.querySelector(`[data-field="${valueField}"]`)?.value,0),mod=n(row?.querySelector('[data-field="mod"]')?.value,0),attrs=probeParts(probe);while(attrs.length<3)attrs.push("");let remaining=target+mod;const parts=[];for(const attr of attrs){const av=n(this.actor.getFlag(MODULE_ID,`${FLAG_KEY}.attributes.${attr}`),0),r=await new Roll("1d20").evaluate(),cost=Math.max(0,r.total-av);remaining-=cost;parts.push(`${attr||"?"}: ${r.total}/${av}${cost?` (-${cost})`:" ✓"}`);}const name=row.querySelector('[data-field="name"]')?.value||label;const success=remaining>=0;const flavor=`<strong>${name}</strong><br>Probe: ${attrs.join(" / ")}<br>${parts.join(" · ")}<br>${label}: ${target} · Mod: ${mod}<br><strong>${success?"Probe gelungen":"Probe misslungen"}</strong> · ${label}*: ${remaining}`;await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:this.actor}),content:`<div class="hs-roll-result">${flavor}</div>`});ui.notifications[success?"info":"warn"](`${name}: ${success?"gelungen":"misslungen"} · ${label}* ${remaining}`);}
-    async _rollWeapon(button){const row=button.closest(".hs-row"),at=n(row?.querySelector('[data-field="at"]')?.value,0),name=row?.querySelector('[data-field="name"]')?.value||"Nahkampfangriff",r=await new Roll("1d20").evaluate(),ok=r.total<=at;await r.toMessage({speaker:ChatMessage.getSpeaker({actor:this.actor}),flavor:`${name} – AT ${at}`});ui.notifications[ok?"info":"warn"](`${name}: ${ok?"AT gelungen":"AT misslungen"}`);}
+    async _rollWeapon(button){
+      const row=button?.closest?.(".hs-row");
+      if(!row){ui.notifications.warn("Keine Waffenzeile gefunden.");return;}
+      const name=(row.querySelector('[data-field="name"]')?.value||"Nahkampfangriff").trim();
+      const atField=row.querySelector('[data-field="at"]');
+      const at=n(atField?.value, n(this.actor.getFlag(MODULE_ID,`${FLAG_KEY}.stats.AT`),0));
+      const r=await new Roll("1d20").evaluate({async:true});
+      const ok=at>0 && r.total<=at;
+      const flavor=`<strong>${name}</strong><br>AT: ${at}<br>W20: <strong>${r.total}</strong><br><strong>${ok?"AT gelungen":"AT misslungen"}</strong>`;
+      await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:this.actor}),content:`<div class="hs-roll-result">${flavor}</div>`});
+      ui.notifications[ok?"info":"warn"](`${name}: ${ok?"AT gelungen":"AT misslungen"} (${r.total}/${at})`);
+    }
   }
   DocumentSheetConfig.registerSheet(foundry.documents.Actor,MODULE_ID,HarteschaleAddonSheet,{types:["character"],makeDefault:false,label:"Harteschale Zusatzbogen"});
-  console.log(`${MODULE_ID} | 0.9.5 geladen`);
+  console.log(`${MODULE_ID} | 0.9.6 geladen`);
 });
