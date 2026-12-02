@@ -1,11 +1,25 @@
-.harteschale-addon-sheet{display:flex;flex-direction:column;gap:10px;padding:12px;background:#1d1d1d;color:#e8e8e8;font-family:Arial,sans-serif;overflow:auto;min-width:0}
-.harteschale-addon-sheet *{box-sizing:border-box}
-.harteschale-addon-sheet .hs-header{display:flex;align-items:center;gap:14px;padding:10px 12px;background:#111;border:1px solid #444;border-radius:6px;position:sticky;top:0;z-index:5}
-.hs-name{font-size:18px;font-weight:700;min-width:180px}.hs-header>span{flex:1;font-size:13px;color:#ccc}.hs-header button,.hs-title-row button{border:1px solid #666;border-radius:4px;padding:6px 10px;background:#333;color:#eee;cursor:pointer}
-.hs-card{background:#252525;border:1px solid #444;border-radius:6px;padding:10px;min-width:0}.hs-card h2{margin:0 0 8px;font-size:16px;border-bottom:1px solid #555;padding-bottom:5px}.hs-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.hs-title-row h2{flex:1;margin:0}
-.hs-attrs{display:grid;grid-template-columns:repeat(4,minmax(170px,1fr));gap:7px}.hs-attrs label{display:grid;grid-template-columns:28px 1fr 48px;align-items:center;gap:5px;font-weight:700}.hs-grid{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:7px}.hs-grid label{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:7px;font-size:12px;font-weight:700}.hs-grid input{min-width:0}
-.harteschale-addon-sheet input,.harteschale-addon-sheet textarea{background:#151515;color:#eee;border:1px solid #555;border-radius:3px;padding:5px 6px;min-width:0}.harteschale-addon-sheet input:focus,.harteschale-addon-sheet textarea:focus{border-color:#aaa;outline:none}.harteschale-addon-sheet textarea{width:100%;min-height:110px;resize:vertical}
-.hs-table{display:grid;gap:4px;width:100%;overflow-x:auto}.hs-th,.hs-row{display:grid;gap:5px;align-items:center;min-width:0}.hs-th{padding:3px 4px;font-size:11px;font-weight:700;color:#aaa}.hs-row{padding:2px 0}.hs-row input{width:100%;min-width:0}.hs-row button{height:28px;border:1px solid #666;border-radius:3px;background:#333;color:#eee;cursor:pointer}.hs-talent .hs-th,.hs-talent .hs-row{grid-template-columns:minmax(180px,2fr) minmax(130px,1.3fr) 70px 65px 60px 30px}.hs-weapons .hs-th,.hs-weapons .hs-row{grid-template-columns:minmax(150px,2fr) 55px 55px 80px 55px 60px 55px 55px 30px}.hs-ranged .hs-th,.hs-ranged .hs-row{grid-template-columns:minmax(160px,2fr) 55px 55px 80px 90px 55px 30px}.hs-spells .hs-th,.hs-spells .hs-row{grid-template-columns:minmax(150px,1.8fr) 50px minmax(120px,1.3fr) 55px minmax(100px,1fr) 70px 80px 90px 90px minmax(170px,1.8fr) 55px 55px 30px}.hs-liturgies .hs-th,.hs-liturgies .hs-row{grid-template-columns:minmax(150px,1.7fr) 55px minmax(110px,1.2fr) 55px 55px 80px 80px 90px 80px minmax(220px,2fr) 100px 65px 55px 30px}.hs-gifts .hs-th,.hs-gifts .hs-row{grid-template-columns:minmax(160px,1.5fr) 60px minmax(110px,1fr) 55px minmax(180px,2fr) 30px}
-.hs-table .hs-th span{white-space:nowrap}.hs-row button:hover,.hs-header button:hover,.hs-title-row button:hover{background:#444}
-@media(max-width:1000px){.hs-attrs{grid-template-columns:repeat(2,minmax(170px,1fr))}.hs-grid{grid-template-columns:repeat(2,minmax(120px,1fr))}.hs-table{overflow-x:auto}.hs-th,.hs-row{width:max-content}.hs-card{overflow:hidden}}
-@media(max-width:650px){.hs-attrs,.hs-grid{grid-template-columns:1fr}.hs-header{flex-wrap:wrap}.hs-header>span{flex-basis:100%}}
+{
+  "id": "harteschale-rollable",
+  "type": "module",
+  "title": "Harteschale – Rollbarer Zusatzbogen",
+  "description": "Nicht-invasiver Zusatzbogen für DSA 4.1 Harteschales Hausregeln.",
+  "version": "0.7.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.115"
+  },
+  "authors": [
+    {
+      "name": "SophiaMa95"
+    }
+  ],
+  "url": "https://github.com/SophiaMa95/harteschale_rollable_sheet",
+  "manifest": "https://raw.githubusercontent.com/SophiaMa95/harteschale_rollable_sheet/main/module.json",
+  "download": "https://github.com/SophiaMa95/harteschale_rollable_sheet/releases/download/v0.7.0/harteschale-rollable-0.7.0.zip",
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/harteschale.css"
+  ]
+}
