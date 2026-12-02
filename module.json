@@ -2,8 +2,8 @@
   "id": "harteschale-rollable",
   "type": "module",
   "title": "Harteschale – Rollbarer Zusatzbogen",
-  "description": "Nicht-invasiver Zusatzbogen für DSA 4.1 Harteschales Hausregeln.",
-  "version": "0.7.0",
+  "description": "Nicht-invasiver, manueller Zusatzbogen für DSA 4.1 Harteschales Hausregeln.",
+  "version": "0.8.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.115"
@@ -15,7 +15,7 @@
   ],
   "url": "https://github.com/SophiaMa95/harteschale_rollable_sheet",
   "manifest": "https://raw.githubusercontent.com/SophiaMa95/harteschale_rollable_sheet/main/module.json",
-  "download": "https://github.com/SophiaMa95/harteschale_rollable_sheet/releases/download/v0.7.0/harteschale-rollable-0.7.0.zip",
+  "download": "https://github.com/SophiaMa95/harteschale_rollable_sheet/releases/download/v0.8.0/harteschale-rollable-0.8.0.zip",
   "esmodules": [
     "scripts/main.js"
   ],
