@@ -62,7 +62,7 @@ Hooks.once("init",()=>{
       form:{closeOnSubmit:false,handler:async function(event,form){event.preventDefault();await this._saveForm(form);}}
     });
     static PARTS={
-      form:{template:"modules/harteschale-rollable/templates/character-sheet.hbs",root:true,scrollable:[".hs-scroll"]}
+      form:{template:"modules/harteschale-rollable/templates/character-sheet.hbs",scrollable:[".hs-scroll"]}
     };
     get actor(){return this.document;}
     async _prepareContext(options){const c=await super._prepareContext(options);c.actor=this.actor;c.hs=mergeSheetData(this.actor.getFlag(MODULE_ID,FLAG_KEY));c.attrNames=ATTR_NAMES;c.talentGroups=Object.entries(TALENT_CATS).map(([category,names])=>({category,rows:c.hs.talents.filter(t=>names.includes(t.name))}));return c;}
@@ -119,12 +119,12 @@ Hooks.once("init",()=>{
       if(!defs[type])return;cur[type].push(deepClone(defs[type]));await this.actor.setFlag(MODULE_ID,FLAG_KEY,cur);await this.render({force:true});
     }
     async _deleteRow(button){const row=button.closest(".hs-row");if(!row)return;const type=row.dataset.type,index=Number(row.dataset.index),cur=mergeSheetData(this.actor.getFlag(MODULE_ID,FLAG_KEY));if(!cur[type]?.[index])return;cur[type].splice(index,1);await this.actor.setFlag(MODULE_ID,FLAG_KEY,cur);await this.render({force:true});}
-    async _rollAttribute(attr){const target=n(this.actor.getFlag(MODULE_ID,`${FLAG_KEY}.attributes.${attr}`),0);const r=await new Roll("1d20").evaluate();await r.toMessage({speaker:ChatMessage.getSpeaker({actor:this.actor}),flavor:`${esc(ATTR_NAMES[attr])} (${attr}) – Ziel ${target}`});}
+    async _rollAttribute(attr){const sheet=mergeSheetData(this.actor.getFlag(MODULE_ID,FLAG_KEY)); const target=n(sheet.attributes[attr],0);const r=await new Roll("1d20").evaluate();await r.toMessage({speaker:ChatMessage.getSpeaker({actor:this.actor}),flavor:`${esc(ATTR_NAMES[attr])} (${attr}) – Ziel ${target}`});}
     async _rollRow(button,type,valueField,label){
       const row=button.closest(".hs-row");if(!row)return;
       const probe=row.querySelector('[data-field="probe"]')?.value??"";const attrs=probeParts(probe);while(attrs.length<3)attrs.push("");
       const base=n(row.querySelector(`[data-field="${valueField}"]`)?.value,0);const mod=n(row.querySelector('[data-field="mod"]')?.value,0);let remaining=base+mod;const parts=[];const rolls=[];
-      for(const attr of attrs){const av=n(this.actor.getFlag(MODULE_ID,`${FLAG_KEY}.attributes.${attr}`),0);const r=await new Roll("1d20").evaluate();const die=n(r.total,0);const cost=Math.max(0,die-av);remaining-=cost;rolls.push(die);parts.push(`${esc(attr||"?")}: ${die}/${av} ${cost?`(-${cost})`:"✓"}`);}
+      for(const attr of attrs){const sheet=mergeSheetData(this.actor.getFlag(MODULE_ID,FLAG_KEY)); const av=n(sheet.attributes[attr],0);const r=await new Roll("1d20").evaluate();const die=n(r.total,0);const cost=Math.max(0,die-av);remaining-=cost;rolls.push(die);parts.push(`${esc(attr||"?")}: ${die}/${av} ${cost?`(-${cost})`:"✓"}`);}
       const name=row.querySelector('[data-field="name"]')?.value||label;const success=remaining>=0;
       const html=`<div class="hs-chat-roll"><h3>${esc(name)}</h3><div><b>Probe:</b> ${esc(attrs.join(" / "))}</div><div class="hs-chat-dice"><b>W20:</b> ${rolls.join(" · ")}</div><div>${parts.join(" · ")}</div><div><b>${esc(label)}:</b> ${base} · <b>Mod:</b> ${mod}</div><div class="hs-chat-result ${success?"success":"failure"}"><b>${success?"Probe gelungen":"Probe misslungen"}</b> · ${esc(label)}*: ${remaining}</div></div>`;
       await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:this.actor}),content:html});
