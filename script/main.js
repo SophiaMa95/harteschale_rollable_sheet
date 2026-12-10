@@ -83,7 +83,13 @@ Hooks.once("init",()=>{
     async _saveForm(form){if(!form)return;const cur=mergeSheetData(this.actor.getFlag(MODULE_ID,FLAG_KEY));const fd=new FormData(form);for(const a of ATTRIBUTES)cur.attributes[a]=n(fd.get(`attributes.${a}`),0);for(const k of Object.keys(cur.stats))cur.stats[k]=String(fd.get(`stats.${k}`)??"");for(const k of Object.keys(cur.ap))cur.ap[k]=String(fd.get(`ap.${k}`)??"");cur.notes=String(fd.get("notes")??"");for(const type of ["languages","specialAbilities","talents","weapons","ranged","spells","liturgies","gifts"]){const src=Array.isArray(cur[type])?cur[type]:[];cur[type]=src.map((row,i)=>{const out={...row};for(const f of Object.keys(row))out[f]=String(fd.get(`${type}.${i}.${f}`)??"");return out;});}await this.actor.setFlag(MODULE_ID,FLAG_KEY,cur);ui.notifications.info("Harteschale-Zusatzbogen gespeichert.");await this.render({force:true});}
     async _addRow(type){const cur=mergeSheetData(this.actor.getFlag(MODULE_ID,FLAG_KEY));const defs={languages:{name:"Neue Sprache",value:"",writing:""},specialAbilities:{name:"Neue Sonderfertigkeit",note:""},talents:{name:"Neues Talent",probe:"KL|IN|CH",taw:"0",mod:"0"},weapons:{name:"Neue Waffe",tpkk:"",tpge:"",ini:"0",wm:"",at:"0",pa:"0",weaponTp:"",totalTp:"",dk:"",q:"",special:""},ranged:{name:"Neue Fernkampfwaffe",tpkk:"",tpge:"",lz:"",fk:"0",tp:"",range:"",tprange:"",q:"",special:"",count:""},spells:{name:"Neuer Zauber",stg:"",probe:"KL|IN|CH",zfw:"0",mod:"0",tp:"",ses:"",spez:"",zd:"",cost:"",range:"",duration:"",merkmale:"",lcd:""},liturgies:{name:"Neue Liturgie",grad:"",probe:"",wert:"0",mod:"0",range:"",ld:"",duration:"",cost:"",effect:"",deity:"",source:""},gifts:{name:"Neuer Eintrag",wert:"0",probe:"",mod:"0",note:""}};if(!defs[type])return;cur[type].push(foundry.utils.deepClone(defs[type]));await this.actor.setFlag(MODULE_ID,FLAG_KEY,cur);await this.render({force:true});}
     async _deleteRow(button){const row=button.closest(".hs-row");if(!row)return;const type=row.dataset.type,index=Number(row.dataset.index),cur=mergeSheetData(this.actor.getFlag(MODULE_ID,FLAG_KEY));if(!cur[type]?.[index])return;cur[type].splice(index,1);await this.actor.setFlag(MODULE_ID,FLAG_KEY,cur);await this.render({force:true});}
-    async _rollAttribute(attr){const target=n(this.actor.getFlag(MODULE_ID,`${FLAG_KEY}.attributes.${attr}`),0),r=await new Roll("1d20").evaluate();await r.toMessage({speaker:ChatMessage.getSpeaker({actor:this.actor}),flavor:`${attr}-Probe`});ui.notifications[target&&r.total<=target?"info":"warn"](`${attr}: ${r.total} ${r.total<=target?"≤":">"} ${target}`);}
+    _getAttributeValue(attr){
+      const field=this.element?.querySelector?.(`[name="attributes.${attr}"]`);
+      if(field) return n(field.value,0);
+      const sheet=mergeSheetData(this.actor.getFlag(MODULE_ID,FLAG_KEY));
+      return n(sheet.attributes[attr],0);
+    }
+    async _rollAttribute(attr){const target=this._getAttributeValue(attr),r=await new Roll("1d20").evaluate();await r.toMessage({speaker:ChatMessage.getSpeaker({actor:this.actor}),flavor:`${attr}-Probe`});ui.notifications[target&&r.total<=target?"info":"warn"](`${attr}: ${r.total} ${r.total<=target?"≤":">"} ${target}`);}
     async _rollRow(button,type,valueField,label){
       const row=button.closest(".hs-row, .hs-entry");
       if(!row){ui.notifications.warn("Keine Zeile für den Wurf gefunden.");return;}
@@ -98,7 +104,7 @@ Hooks.once("init",()=>{
       let remaining=target+mod;
       const parts=[];
       for(const attr of attrs){
-        const av=n(this.actor.getFlag(MODULE_ID,`${FLAG_KEY}.attributes.${attr}`),0);
+        const av=this._getAttributeValue(attr);
         const r=await new Roll("1d20").evaluate();
         const cost=Math.max(0,r.total-av);
         remaining-=cost;
@@ -119,7 +125,7 @@ Hooks.once("init",()=>{
       const mod=n(row.querySelector('[data-field="mod"]')?.value,0);
       const parts=probeParts(probe);
       if(parts.length!==3){ui.notifications.warn(`${name}: Bitte drei Probeattribute eintragen.`);return;}
-      const attrs=parts.map(a=>n(this.actor.getFlag(MODULE_ID,`${FLAG_KEY}.attributes.${a}`),0));
+      const attrs=parts.map(a=>this._getAttributeValue(a));
       const rolls=await Promise.all([1,2,3].map(()=>new Roll("1d20").evaluate({async:true})));
       const costs=rolls.map((r,i)=>Math.max(0,r.total-attrs[i]));
       const remaining=value+mod-costs.reduce((a,b)=>a+b,0);
